@@ -4,22 +4,22 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Navbar } from './components/Navbar';
+import { Navbar, NavSection } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { WorkspaceHub } from './components/WorkspaceHub';
 import { FeatureSections } from './components/FeatureSections';
 import { SchoolOnboardingCard } from './components/SchoolOnboardingCard';
-import {
-  GuideReaderModal,
-  SearchModal,
-  SignInModal,
-  StartExperienceModal,
-  SupportModal,
-  TutorialsModal,
-} from './components/InteractiveModals';
+import { GuidePage } from './components/pages/GuidePage';
+import { StartExperiencePage } from './components/pages/StartExperiencePage';
+import { TutorialsPage } from './components/pages/TutorialsPage';
+import { SupportPage } from './components/pages/SupportPage';
+import { SignInPage } from './components/pages/SignInPage';
+import { SearchPage } from './components/pages/SearchPage';
 import { DocGuide } from './data/eduversamData';
 
 const STORAGE_KEY = 'eduversam_completed_guides';
+
+type ActivePage = 'home' | 'guide' | 'experience' | 'tutorials' | 'support' | 'signin' | 'search';
 
 export default function App() {
   const [completedGuides, setCompletedGuides] = useState<string[]>(() => {
@@ -31,17 +31,12 @@ export default function App() {
     }
   });
 
+  const [activePage, setActivePage] = useState<ActivePage>('home');
+  const [homeAnchor, setHomeAnchor] = useState<'home' | 'documentation' | 'faqs'>('home');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGuide, setSelectedGuide] = useState<DocGuide | null>(null);
-  const [wizardOpen, setWizardOpen] = useState(false);
   const [wizardPrefill, setWizardPrefill] = useState<{ contact?: string; schoolName?: string }>({});
-  const [tutorialsState, setTutorialsState] = useState<{
-    open: boolean;
-    tab: 'videos' | 'templates';
-  }>({ open: false, tab: 'videos' });
-  const [searchModalOpen, setSearchModalOpen] = useState(false);
-  const [supportOpen, setSupportOpen] = useState(false);
-  const [signInOpen, setSignInOpen] = useState(false);
+  const [tutorialsTab, setTutorialsTab] = useState<'videos' | 'templates'>('videos');
 
   useEffect(() => {
     try {
@@ -51,88 +46,171 @@ export default function App() {
     }
   }, [completedGuides]);
 
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleToggleGuideComplete = (guideId: string) => {
     setCompletedGuides((prev) =>
       prev.includes(guideId) ? prev.filter((id) => id !== guideId) : [...prev, guideId]
     );
   };
 
-  const handleOpenWizard = (contact?: string, schoolName?: string) => {
-    setWizardPrefill({ contact, schoolName });
-    setWizardOpen(true);
+  const handleNavigateHome = (anchor: 'top' | 'documentation' | 'faqs' = 'top') => {
+    setActivePage('home');
+    setHomeAnchor(anchor === 'top' ? 'home' : anchor);
+
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        if (anchor === 'top') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          const el = document.getElementById(anchor);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }
+      }, 40);
+    });
   };
+
+  const handleOpenGuide = (guide: DocGuide) => {
+    setSelectedGuide(guide);
+    setActivePage('guide');
+    scrollToTop();
+  };
+
+  const handleOpenExperience = (contact?: string, schoolName?: string) => {
+    setWizardPrefill({ contact, schoolName });
+    setActivePage('experience');
+    scrollToTop();
+  };
+
+  const handleOpenTutorials = (tab: 'videos' | 'templates' = 'videos') => {
+    setTutorialsTab(tab);
+    setActivePage('tutorials');
+    scrollToTop();
+  };
+
+  const handleOpenSupport = () => {
+    setActivePage('support');
+    scrollToTop();
+  };
+
+  const handleOpenSignIn = () => {
+    setActivePage('signin');
+    scrollToTop();
+  };
+
+  const handleOpenSearch = () => {
+    setActivePage('search');
+    scrollToTop();
+  };
+
+  const activeNavSection: NavSection = (() => {
+    switch (activePage) {
+      case 'home':
+        return homeAnchor;
+      case 'guide':
+        return 'documentation';
+      case 'experience':
+        return 'start';
+      case 'tutorials':
+        return 'tutorials';
+      case 'support':
+        return 'support';
+      default:
+        return 'other';
+    }
+  })();
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       <Navbar
-        onOpenSearch={() => setSearchModalOpen(true)}
-        onOpenSignIn={() => setSignInOpen(true)}
-        onOpenStartExperience={() => handleOpenWizard()}
-        onOpenTutorials={() => setTutorialsState({ open: true, tab: 'videos' })}
-        onOpenSupport={() => setSupportOpen(true)}
+        activeSection={activeNavSection}
+        onNavigateHome={handleNavigateHome}
+        onOpenSearch={handleOpenSearch}
+        onOpenSignIn={handleOpenSignIn}
+        onOpenStartExperience={() => handleOpenExperience()}
+        onOpenTutorials={() => handleOpenTutorials('videos')}
+        onOpenSupport={handleOpenSupport}
       />
 
       <main className="flex-1">
-        <HeroSection onStartExperience={() => handleOpenWizard()} />
+        {activePage === 'home' && (
+          <>
+            <HeroSection onStartExperience={() => handleOpenExperience()} />
 
-        <WorkspaceHub
-          completedGuides={completedGuides}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          onSelectGuide={(guide) => setSelectedGuide(guide)}
-          onStartExperience={() => handleOpenWizard()}
-          onOpenTutorials={(tab = 'videos') => setTutorialsState({ open: true, tab })}
-          onOpenSupport={() => setSupportOpen(true)}
-        />
+            <WorkspaceHub
+              completedGuides={completedGuides}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              onSelectGuide={handleOpenGuide}
+              onStartExperience={() => handleOpenExperience()}
+              onOpenTutorials={(tab = 'videos') => handleOpenTutorials(tab)}
+              onOpenSupport={handleOpenSupport}
+            />
 
-        <FeatureSections
-          onSelectGuide={(guide) => setSelectedGuide(guide)}
-          onStartExperience={() => handleOpenWizard()}
-          onOpenTemplates={() => setTutorialsState({ open: true, tab: 'templates' })}
-        />
+            <FeatureSections
+              onSelectGuide={handleOpenGuide}
+              onStartExperience={() => handleOpenExperience()}
+              onOpenTemplates={() => handleOpenTutorials('templates')}
+            />
 
-        <SchoolOnboardingCard
-          onLaunchWizard={(contact, schoolName) => handleOpenWizard(contact, schoolName)}
-          onOpenSupport={() => setSupportOpen(true)}
-          onOpenTutorials={() => setTutorialsState({ open: true, tab: 'videos' })}
-        />
+            <SchoolOnboardingCard
+              onLaunchWizard={(contact, schoolName) => handleOpenExperience(contact, schoolName)}
+              onOpenSupport={handleOpenSupport}
+              onOpenTutorials={() => handleOpenTutorials('videos')}
+            />
+          </>
+        )}
+
+        {activePage === 'guide' && selectedGuide && (
+          <GuidePage
+            guide={selectedGuide}
+            completedGuides={completedGuides}
+            onToggleComplete={handleToggleGuideComplete}
+            onSelectGuide={handleOpenGuide}
+            onBackHome={() => handleNavigateHome('documentation')}
+            onStartExperience={() => handleOpenExperience()}
+          />
+        )}
+
+        {activePage === 'experience' && (
+          <StartExperiencePage
+            initialContact={wizardPrefill.contact}
+            initialSchoolName={wizardPrefill.schoolName}
+            onBackHome={() => handleNavigateHome('top')}
+            onExploreDocs={() => handleNavigateHome('documentation')}
+          />
+        )}
+
+        {activePage === 'tutorials' && (
+          <TutorialsPage
+            initialTab={tutorialsTab}
+            onBackHome={() => handleNavigateHome('top')}
+          />
+        )}
+
+        {activePage === 'support' && (
+          <SupportPage onBackHome={() => handleNavigateHome('top')} />
+        )}
+
+        {activePage === 'signin' && (
+          <SignInPage
+            onBackHome={() => handleNavigateHome('top')}
+            onStartExperience={() => handleOpenExperience()}
+          />
+        )}
+
+        {activePage === 'search' && (
+          <SearchPage
+            onBackHome={() => handleNavigateHome('top')}
+            onSelectGuide={handleOpenGuide}
+            onOpenTutorials={(tab) => handleOpenTutorials(tab)}
+          />
+        )}
       </main>
-
-      {/* Interactive Modals & Mobile Drawers */}
-      <GuideReaderModal
-        guide={selectedGuide}
-        completedGuides={completedGuides}
-        onToggleComplete={handleToggleGuideComplete}
-        onSelectGuide={(guide) => setSelectedGuide(guide)}
-        onClose={() => setSelectedGuide(null)}
-      />
-
-      <StartExperienceModal
-        open={wizardOpen}
-        initialContact={wizardPrefill.contact}
-        initialSchoolName={wizardPrefill.schoolName}
-        onClose={() => setWizardOpen(false)}
-      />
-
-      <TutorialsModal
-        open={tutorialsState.open}
-        initialTab={tutorialsState.tab}
-        onClose={() => setTutorialsState((prev) => ({ ...prev, open: false }))}
-      />
-
-      <SearchModal
-        open={searchModalOpen}
-        onClose={() => setSearchModalOpen(false)}
-        onSelectGuide={(guide) => setSelectedGuide(guide)}
-      />
-
-      <SupportModal open={supportOpen} onClose={() => setSupportOpen(false)} />
-
-      <SignInModal
-        open={signInOpen}
-        onClose={() => setSignInOpen(false)}
-        onStartNewSchool={() => handleOpenWizard()}
-      />
     </div>
   );
 }

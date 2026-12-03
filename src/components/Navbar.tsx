@@ -12,7 +12,11 @@ import {
   X,
 } from 'lucide-react';
 
+export type NavSection = 'home' | 'documentation' | 'start' | 'tutorials' | 'faqs' | 'support' | 'other';
+
 interface NavbarProps {
+  activeSection: NavSection;
+  onNavigateHome: (anchor?: 'top' | 'documentation' | 'faqs') => void;
   onOpenSearch: () => void;
   onOpenSignIn: () => void;
   onOpenStartExperience: () => void;
@@ -20,9 +24,9 @@ interface NavbarProps {
   onOpenSupport: () => void;
 }
 
-type NavSection = 'home' | 'documentation' | 'start' | 'tutorials' | 'faqs' | 'support';
-
 export const Navbar: React.FC<NavbarProps> = ({
+  activeSection,
+  onNavigateHome,
   onOpenSearch,
   onOpenSignIn,
   onOpenStartExperience,
@@ -30,19 +34,24 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenSupport,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeNav, setActiveNav] = useState<NavSection>('home');
 
-  const handleLinkClick = (section: NavSection, action?: () => void) => {
-    setActiveNav(section);
+  const handleLinkClick = (action: () => void) => {
     setMobileMenuOpen(false);
-    if (action) action();
+    action();
   };
 
   const navItemClass = (section: NavSection) =>
     `inline-flex items-center gap-1.5 px-3 xl:px-4 py-2 rounded-full text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-      activeNav === section
+      activeSection === section
         ? 'bg-blue-600 text-white shadow-xs'
         : 'text-slate-700 hover:text-blue-700 hover:bg-slate-100'
+    }`;
+
+  const mobileNavClass = (section: NavSection) =>
+    `w-full flex items-center justify-between min-h-[44px] px-3.5 rounded-xl text-base font-semibold text-left transition-colors ${
+      activeSection === section
+        ? 'bg-blue-600 text-white'
+        : 'text-slate-800 hover:bg-slate-50'
     }`;
 
   return (
@@ -51,7 +60,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Zone 1: Single-line Brand Wordmark */}
         <a
           href="#top"
-          onClick={() => setActiveNav('home')}
+          onClick={(e) => {
+            e.preventDefault();
+            handleLinkClick(() => onNavigateHome('top'));
+          }}
           className="flex items-center gap-2.5 text-slate-900 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg py-1"
         >
           <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-700 text-white shrink-0">
@@ -67,7 +79,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <a
             href="#top"
-            onClick={() => setActiveNav('home')}
+            onClick={(e) => {
+              e.preventDefault();
+              handleLinkClick(() => onNavigateHome('top'));
+            }}
             className={navItemClass('home')}
           >
             <Home className="w-4 h-4 shrink-0" />
@@ -75,7 +90,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           </a>
           <a
             href="#documentation"
-            onClick={() => setActiveNav('documentation')}
+            onClick={(e) => {
+              e.preventDefault();
+              handleLinkClick(() => onNavigateHome('documentation'));
+            }}
             className={navItemClass('documentation')}
           >
             <BookOpen className="w-4 h-4 shrink-0" />
@@ -83,7 +101,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </a>
           <button
             type="button"
-            onClick={() => handleLinkClick('start', onOpenStartExperience)}
+            onClick={() => handleLinkClick(onOpenStartExperience)}
             className={navItemClass('start')}
           >
             <Rocket className="w-4 h-4 shrink-0" />
@@ -91,7 +109,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => handleLinkClick('tutorials', onOpenTutorials)}
+            onClick={() => handleLinkClick(onOpenTutorials)}
             className={navItemClass('tutorials')}
           >
             <PlayCircle className="w-4 h-4 shrink-0" />
@@ -99,7 +117,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
           <a
             href="#faqs"
-            onClick={() => setActiveNav('faqs')}
+            onClick={(e) => {
+              e.preventDefault();
+              handleLinkClick(() => onNavigateHome('faqs'));
+            }}
             className={navItemClass('faqs')}
           >
             <HelpCircle className="w-4 h-4 shrink-0" />
@@ -107,7 +128,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </a>
           <button
             type="button"
-            onClick={() => handleLinkClick('support', onOpenSupport)}
+            onClick={() => handleLinkClick(onOpenSupport)}
             className={navItemClass('support')}
           >
             <Headphones className="w-4 h-4 shrink-0" />
@@ -119,16 +140,20 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             type="button"
-            onClick={onOpenSearch}
+            onClick={() => handleLinkClick(onOpenSearch)}
             aria-label="Search documentation topics"
-            className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            className={`min-h-[40px] min-w-[40px] sm:min-h-[42px] sm:min-w-[42px] flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+              activeSection === 'other'
+                ? 'bg-blue-50 text-blue-700'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
           >
             <Search className="w-5 h-5" />
           </button>
 
           <button
             type="button"
-            onClick={onOpenSignIn}
+            onClick={() => handleLinkClick(onOpenSignIn)}
             className="min-h-[40px] sm:min-h-[42px] px-4 py-2 text-sm font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer"
           >
             Sign in
@@ -151,22 +176,24 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-1 shadow-lg">
           <a
             href="#top"
-            onClick={() => handleLinkClick('home')}
-            className={`flex items-center gap-3 min-h-[44px] px-3.5 rounded-xl text-base font-semibold ${
-              activeNav === 'home' ? 'bg-blue-600 text-white' : 'text-slate-800 hover:bg-slate-50'
-            }`}
+            onClick={(e) => {
+              e.preventDefault();
+              handleLinkClick(() => onNavigateHome('top'));
+            }}
+            className={mobileNavClass('home')}
           >
-            <Home className="w-4 h-4 shrink-0" />
-            <span>Home</span>
+            <span className="flex items-center gap-3">
+              <Home className="w-4 h-4 shrink-0" />
+              <span>Home</span>
+            </span>
           </a>
           <a
             href="#documentation"
-            onClick={() => handleLinkClick('documentation')}
-            className={`flex items-center justify-between min-h-[44px] px-3.5 rounded-xl text-base font-medium ${
-              activeNav === 'documentation'
-                ? 'bg-blue-600 text-white'
-                : 'text-slate-800 hover:bg-slate-50'
-            }`}
+            onClick={(e) => {
+              e.preventDefault();
+              handleLinkClick(() => onNavigateHome('documentation'));
+            }}
+            className={mobileNavClass('documentation')}
           >
             <span className="flex items-center gap-3">
               <BookOpen className="w-4 h-4 shrink-0" />
@@ -174,7 +201,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
             <span
               className={`text-xs ${
-                activeNav === 'documentation' ? 'text-blue-100' : 'text-slate-400'
+                activeSection === 'documentation' ? 'text-blue-100' : 'text-slate-400'
               }`}
             >
               10 modules
@@ -182,46 +209,65 @@ export const Navbar: React.FC<NavbarProps> = ({
           </a>
           <button
             type="button"
-            onClick={() => handleLinkClick('start', onOpenStartExperience)}
-            className="w-full flex items-center justify-between min-h-[44px] px-3.5 rounded-xl text-base font-medium text-slate-800 hover:bg-slate-50 text-left"
+            onClick={() => handleLinkClick(onOpenStartExperience)}
+            className={mobileNavClass('start')}
           >
             <span className="flex items-center gap-3">
               <Rocket className="w-4 h-4 shrink-0" />
               <span>Start Experience</span>
             </span>
-            <span className="text-xs text-amber-700 font-medium">Interactive</span>
+            <span
+              className={`text-xs font-medium ${
+                activeSection === 'start' ? 'text-blue-100' : 'text-amber-700'
+              }`}
+            >
+              Interactive
+            </span>
           </button>
           <button
             type="button"
-            onClick={() => handleLinkClick('tutorials', onOpenTutorials)}
-            className="w-full flex items-center justify-between min-h-[44px] px-3.5 rounded-xl text-base font-medium text-slate-800 hover:bg-slate-50 text-left"
+            onClick={() => handleLinkClick(onOpenTutorials)}
+            className={mobileNavClass('tutorials')}
           >
             <span className="flex items-center gap-3">
               <PlayCircle className="w-4 h-4 shrink-0" />
               <span>Tutorials</span>
             </span>
-            <span className="text-xs text-slate-400">4 lessons</span>
+            <span
+              className={`text-xs ${
+                activeSection === 'tutorials' ? 'text-blue-100' : 'text-slate-400'
+              }`}
+            >
+              4 lessons
+            </span>
           </button>
           <a
             href="#faqs"
-            onClick={() => handleLinkClick('faqs')}
-            className="flex items-center gap-3 min-h-[44px] px-3.5 rounded-xl text-base font-medium text-slate-800 hover:bg-slate-50"
+            onClick={(e) => {
+              e.preventDefault();
+              handleLinkClick(() => onNavigateHome('faqs'));
+            }}
+            className={mobileNavClass('faqs')}
           >
-            <HelpCircle className="w-4 h-4 shrink-0" />
-            <span>FAQs</span>
+            <span className="flex items-center gap-3">
+              <HelpCircle className="w-4 h-4 shrink-0" />
+              <span>FAQs</span>
+            </span>
           </a>
           <button
             type="button"
-            onClick={() => handleLinkClick('support', onOpenSupport)}
-            className="w-full flex items-center gap-3 min-h-[44px] px-3.5 rounded-xl text-base font-medium text-slate-800 hover:bg-slate-50 text-left"
+            onClick={() => handleLinkClick(onOpenSupport)}
+            className={mobileNavClass('support')}
           >
-            <Headphones className="w-4 h-4 shrink-0" />
-            <span>Support</span>
+            <span className="flex items-center gap-3">
+              <Headphones className="w-4 h-4 shrink-0" />
+              <span>Support</span>
+            </span>
           </button>
           <div className="pt-2 border-t border-slate-100 mt-2">
             <button
               type="button"
-              onClick={() => handleLinkClick('home', onOpenSearch)}
+              onClick={() => handleLinkClick(onOpenSearch)}
               className="w-full min-h-[44px] px-3.5 flex items-center gap-2.5 rounded-xl bg-slate-100 text-slate-600 text-sm font-medium"
             >
               <Search className="w-4 h-4 text-slate-500" />
