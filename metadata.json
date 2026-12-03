@@ -1,0 +1,6 @@
+{
+  "name": "EduVersam User Manual",
+  "description": "Complete interactive guide, documentation center, and mobile-responsive onboarding portal for the EduVersam school management system.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
